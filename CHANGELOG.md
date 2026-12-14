@@ -1,7 +1,15 @@
 # Changelog
+
+## 2026-09-25
+
+### Added
+
+- Added trimmed TSO sequence in estep1
+- Added websummary output to standalone RNA library analysis
+
 ## 2026-06-25
 
-- Modifies the way cell identification results from running cell_identify.R are processed in the astep3.py script.
+- Modified the way cell identification results from running cell_identify.R are processed in the astep3.py script.
 
 ## 2026-06-22
 

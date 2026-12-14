@@ -18,7 +18,7 @@ CHEMISTRY = {
         'structure': 'B17U12X7',
         'barcode': (os.path.join(__srcdir, 'barcode', 'P3CBGB', 'P3CB.barcode.txt.gz'),),
         'adapter1': [["TTGCTGT", "5"], ["AAGCAGTGGTATCAACGCAGAGTACATGG", "3"], ], ## 7F TSO
-        'adapter2': [["CCATGTACTCTGCGTTGATACCACTGCTT", "5"], ["AGATCGGAAGAGCGTCGTGTAGGGAAAGAGTGT", "3"], ], ## TSO-rev SP1-rev
+        'adapter2': [["AAGCAGTGGTATCAACGCAGAGTACATGG", "5"], ["CCATGTACTCTGCGTTGATACCACTGCTT", "5"], ["AGATCGGAAGAGCGTCGTGTAGGGAAAGAGTGT", "3"], ], ## TSO-rev SP1-rev
         'sc5p': None,
         'match_type': (1,),
     },
@@ -27,7 +27,7 @@ CHEMISTRY = {
         'structure': 'B17U12X7',
         'barcode': (os.path.join(__srcdir, 'barcode', 'P3CBGB', 'P3CB.barcode.txt.gz'),),
         'adapter1': [["TTGCTGT", "5"], ["AAGCAGTGGTATCAACGCAGAGTACATGG", "3"], ], ## 7F TSO
-        'adapter2': [["CCATGTACTCTGCGTTGATACCACTGCTT", "5"], ["AGATCGGAAGAGCGTCGTGTAGGGAAAGAGTGT", "3"], ], ## TSO-rev SP1-rev
+        'adapter2': [["AAGCAGTGGTATCAACGCAGAGTACATGG", "5"], ["CCATGTACTCTGCGTTGATACCACTGCTT", "5"], ["AGATCGGAAGAGCGTCGTGTAGGGAAAGAGTGT", "3"], ], ## TSO-rev SP1-rev
         'sc5p': None,
         'match_type': (1,),
     },    

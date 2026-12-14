@@ -1,4 +1,5 @@
 recursive-include src/seekarctools/utils/barcode/ *
 recursive-include src/seekarctools/utils/reportarc/ *
+recursive-include src/seekarctools/utils/report/ *
 include src/seekarctools/utils/*.pl
 include src/seekarctools/utils/*.R

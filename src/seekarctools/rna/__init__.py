@@ -117,9 +117,14 @@ def rds(**kwargs):
 @click.option("--outdir", required=True, type=click.Path(), help="Output directory for summary csv.")
 @click.option("--tsne", default="", type=click.Path(), help="Optional gex_tsne_umi.xls for mito median.")
 def report(**kwargs):
-    from .report import make_summary_csv
-
+    from .report import make_summary_csv, mk_report
     make_summary_csv(**kwargs)
+
+    rna_wd = os.path.dirname(kwargs["outdir"])
+    mk_report(
+        samplename=kwargs["samplename"],
+        rna_wd=rna_wd,
+    )
 
 @rna.command(help="run all RNA-only steps.")
 @click.option("--rnafq1", "rnafq1", required=True, type=click.Path(exists=True, resolve_path=True), multiple=True, help="Expression Read1 fq file, can specify multiple times.")
@@ -243,7 +248,7 @@ def run(**kwargs):
     outs_dir = os.path.join(sampleoutdir, "outs")
     os.makedirs(outs_dir, exist_ok=True)
 
-    from .report import make_summary_csv
+    from .report import make_summary_csv, mk_report
 
     make_summary_csv(
         summary_json=summary_json,
@@ -252,4 +257,10 @@ def run(**kwargs):
         tsne=tsne_file,
     )
 
-    logger.info("RNA-only summary CSV generation done.")
+    rna_wd = os.path.dirname(kwargs["outdir"])
+    mk_report(
+        samplename=kwargs["samplename"],
+        rna_wd=rna_wd,
+    )
+
+    logger.info("RNA done.")

@@ -219,3 +219,65 @@ def make_summary_csv(summary_json, outdir, samplename, tsne="", rawname=None, **
 
     logger.info(f"RNA-only summary csv saved: {out_csv}")
     return out_csv
+
+def mk_report(samplename, rna_wd, outdir=None, organism=None, cfg=None, **kwargs):
+    import json
+    import os
+    import shutil
+    from pathlib import Path
+    from jinja2 import Environment, FileSystemLoader
+
+    if not outdir:
+        outdir = rna_wd
+    outdir = os.path.join(outdir, 'outs')
+    os.makedirs(outdir, exist_ok=True)
+    rna_wd = os.path.join(rna_wd, f'analysis/{samplename}_E')
+    summary_file = os.path.join(rna_wd, f'{samplename}_E_summary.json')
+    assert os.path.exists(summary_file), f'{summary_file} not found!'
+    with open(summary_file) as fh:
+        summary = json.load(fh)
+
+    sequencing_table = {}
+    sequencing_table['Number of Reads'] = f'{summary["stat"]["total"]:,}'
+    sequencing_table['Valid Barcodes'] = f'{summary["stat"]["valid"]/summary["stat"]["total"]:.2%}'
+    sequencing_table['Sequencing Saturation'] = f'{summary["cells"]["Sequencing Saturation"]:.2%}'
+    del summary["cells"]["Sequencing Saturation"]
+
+    if 'no_anchor' in summary["stat"]:
+        sequencing_table['Without Anchor'] = f'{summary["stat"]["no_anchor"]:,}'
+
+    if 'trimmed' in summary["stat"]:
+        sequencing_table['Trimmed'] =  f'{summary["stat"]["trimmed"]:,}'
+    if 'too_short' in summary["stat"]:
+        sequencing_table['Too Short'] =  f'{summary["stat"]["too_short"]:,}'
+    b_total_base = sum([sum(v) for v in summary["barcode_q"].values()])
+    b30_base = sum([sum(v[30:]) for v in summary["barcode_q"].values()])
+    sequencing_table['Q30 Bases in Barcode'] = f'{b30_base/b_total_base:.2%}'
+    u_total_base = sum([sum(v) for v in summary["umi_q"].values()])
+    u30_base = sum([sum(v[30:]) for v in summary["umi_q"].values()])
+    sequencing_table['Q30 Bases in UMI'] = f'{u30_base/u_total_base:.2%}'
+    
+    # Generate HTML using websummaryRNA
+    from ..utils.report.websummaryRNA import websummaryRNA
+
+    reduction_xls = os.path.join(rna_wd, 'step4/gex_tsne_umi.xls')
+    f = os.path.join(rna_wd, 'step4/gex_FindAllMarkers.xls')
+    raw_dir = os.path.join(rna_wd, 'step3/raw_feature_bc_matrix')
+    filtered_dir = os.path.join(rna_wd, 'step3/filtered_feature_bc_matrix')
+
+    ws = websummaryRNA(summary_json=summary_file)
+    data_json = ws.to_json(
+        diff_table=f,
+        dim_table=reduction_xls,
+        raw_dir=raw_dir,
+        filtered_dir=filtered_dir
+    )
+
+    template_dir_new = os.path.abspath(os.path.join(os.path.dirname(__file__), '../utils/report'))
+    env = Environment(loader=FileSystemLoader(template_dir_new))
+    template = env.get_template('base.html')
+
+    with open(os.path.join(outdir, f'{samplename}_report.html'), 'w') as fh:
+        fh.write(template.render(websummary_json_data=json.dumps(data_json).replace("5'", "5\\'").replace("3'", "3\\'")))
+
+

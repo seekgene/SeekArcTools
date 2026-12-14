@@ -100,8 +100,12 @@ if (num_cells >= 3 && num_features >= 50) {
   }
 
   if (length(unique(Idents(obj))) > 1) {
+    features_df <-  read.table(file.path(gex_matrix, 'features.tsv.gz'), sep="\t")
+    names(features_df)[1:2] <- c('Ensembl', 'gene')
     obj.markers <- tryCatch({
-      FindAllMarkers(obj, min.pct = 0.1, logfc.threshold = 0.25, only.pos = TRUE)
+      FindAllMarkers(obj, min.pct = 0.1, logfc.threshold = 0.25, only.pos = TRUE) %>% 
+      left_join(features_df, by = "gene") %>% 
+      relocate(Ensembl, gene)
     }, error = function(e) {
       warning("FindAllMarkers failed: ", e$message)
       return(NULL)
@@ -109,6 +113,7 @@ if (num_cells >= 3 && num_features >= 50) {
 
     if (is.null(obj.markers) || nrow(obj.markers) == 0) {
       obj.markers <- data.frame(
+        Ensembl = character(),
         gene = character(),
         p_val = numeric(),
         avg_log2FC = numeric(),
@@ -121,6 +126,7 @@ if (num_cells >= 3 && num_features >= 50) {
   } else {
     cat("[RNA RDS] only one cluster, skip FindAllMarkers\n")
     obj.markers <- data.frame(
+      Ensembl = character(),
       gene = character(),
       p_val = numeric(),
       avg_log2FC = numeric(),
